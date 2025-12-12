@@ -1,0 +1,34 @@
+{
+  "sections": {
+    "featured-products": {
+      "name": "Featured Products",
+      "description": "Display a selection of your featured products in an attractive grid layout",
+      "settings": {
+        "title": {
+          "label": "Section Title",
+          "placeholder": "Featured Products"
+        },
+        "subtitle": {
+          "label": "Section Subtitle",
+          "placeholder": "Showcase your best-selling products"
+        },
+        "background_color": {
+          "label": "Background Color"
+        },
+        "padding_top": {
+          "label": "Padding Top (px)"
+        },
+        "padding_bottom": {
+          "label": "Padding Bottom (px)"
+        },
+        "featured_product_ids": {
+          "label": "Featured Product IDs",
+          "placeholder": "Enter comma-separated product IDs (e.g. 123456789,987654321)"
+        },
+        "show_rating": {
+          "label": "Show Product Rating"
+        }
+      }
+    }
+  }
+}

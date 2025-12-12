@@ -1,0 +1,6 @@
+scopes = "write_products,read_products"
+app_url = "https://d345a7fc6dc9.ngrok-free.app"
+
+extension_directories = ["extensions"]
+
+modules = []

@@ -1,0 +1,328 @@
+{%- comment -%}
+Featured Products - Shopify Theme App Section
+Pulls product data from the app endpoint
+{%- endcomment -%}
+
+<section 
+  class="featured-products-section"
+  id="featured-products-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-section-type="featured-products"
+  style="background-color: {{ section.settings.background_color }};"
+>
+  <div class="container">
+    <div class="featured-products-header">
+      <h2 class="featured-products-title">{{ section.settings.title }}</h2>
+      {% if section.settings.subtitle != blank %}
+        <p class="featured-products-subtitle">{{ section.settings.subtitle }}</p>
+      {% endif %}
+    </div>
+
+    <div class="products-grid">
+      {%- if section.settings.featured_product_ids != blank -%}
+        {%- assign product_ids = section.settings.featured_product_ids | split: ',' -%}
+        {%- for product_id in product_ids -%}
+          {%- assign product_id_trimmed = product_id | strip -%}
+          {%- assign product = all_products[product_id_trimmed] -%}
+          {%- if product -%}
+            <div class="product-card" data-product-id="{{ product.id }}">
+              <div class="product-image-wrapper">
+                <a href="{{ product.url }}" class="product-image-link">
+                  {% if product.featured_image %}
+                    <img 
+                      src="{{ product.featured_image | image_url: width: 400 }}" 
+                      alt="{{ product.featured_image.alt | escape }}"
+                      loading="lazy"
+                      width="400"
+                      height="400"
+                    >
+                  {% else %}
+                    <div class="product-image-placeholder">
+                      <span>No image</span>
+                    </div>
+                  {% endif %}
+                </a>
+              </div>
+              <div class="product-info">
+                <h3 class="product-title">
+                  <a href="{{ product.url }}">{{ product.title }}</a>
+                </h3>
+                
+                {% if section.settings.show_rating and product.metafields.reviews %}
+                  <div class="product-rating">
+                    <span class="stars">★★★★★</span>
+                    <span class="rating-count">({{ product.metafields.reviews.rating_count }})</span>
+                  </div>
+                {% endif %}
+
+                {% if product.variants.size > 0 %}
+                  <p class="product-price">
+                    <span class="price">{{ product.variants.first.price | money }}</span>
+                    {% if product.variants.first.compare_at_price %}
+                      <span class="compare-price">{{ product.variants.first.compare_at_price | money }}</span>
+                    {% endif %}
+                  </p>
+                {% endif %}
+
+                <p class="product-description">{{ product.description | strip_html | truncate: 120 }}</p>
+
+                <a href="{{ product.url }}" class="button button-primary">
+                  View Product
+                </a>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        <div class="no-products-message">
+          <p>No products selected. Configure the section in theme editor to add products.</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #featured-products-{{ section.id }} {
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px 0;
+  }
+
+  .featured-products-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .featured-products-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+    color: #000;
+  }
+
+  .featured-products-subtitle {
+    font-size: 16px;
+    color: #666;
+    margin: 0;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+    margin-bottom: 40px;
+  }
+
+  .product-card {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .product-image-wrapper {
+    position: relative;
+    overflow: hidden;
+    background: #f5f5f5;
+    aspect-ratio: 1;
+  }
+
+  .product-image-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .product-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .product-card:hover .product-image-wrapper img {
+    transform: scale(1.05);
+  }
+
+  .product-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: #f0f0f0;
+    color: #999;
+    font-size: 14px;
+  }
+
+  .product-info {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-title {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .product-title a {
+    color: #000;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .product-title a:hover {
+    color: #666;
+  }
+
+  .product-rating {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #666;
+  }
+
+  .product-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: #000;
+    margin: 10px 0;
+  }
+
+  .compare-price {
+    text-decoration: line-through;
+    color: #999;
+    margin-left: 10px;
+    font-size: 14px;
+  }
+
+  .product-description {
+    font-size: 14px;
+    color: #666;
+    margin: 10px 0 15px 0;
+    flex: 1;
+    line-height: 1.5;
+  }
+
+  .button {
+    display: inline-block;
+    padding: 12px 24px;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    border: 2px solid transparent;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .button-primary {
+    background: #000;
+    color: #fff;
+  }
+
+  .button-primary:hover {
+    background: #333;
+  }
+
+  .no-products-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 20px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    color: #666;
+  }
+
+  @media (max-width: 768px) {
+    .featured-products-title {
+      font-size: 24px;
+    }
+
+    .products-grid {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .product-info {
+      padding: 15px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Featured Products",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Featured Products"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Section Subtitle",
+      "default": "Showcase your best-selling products"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 40
+    },
+    {
+      "type": "text",
+      "id": "featured_product_ids",
+      "label": "Product IDs (comma-separated)",
+      "placeholder": "123456789,987654321,555555555"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show Product Rating",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Products",
+      "settings": {
+        "title": "Featured Products",
+        "subtitle": "Showcase your best-selling products"
+      }
+    }
+  ]
+}
+{% endschema %}
